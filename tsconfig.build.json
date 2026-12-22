@@ -1,0 +1,18 @@
+{
+  // The declarations that npm's package carries (build.mjs).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "../..",
+    "outDir": "dist/types"
+  },
+  "include": [
+    "src/index.ts",
+    "src/browser/index.ts",
+    "src/viewer/index.ts",
+    "src/react/index.tsx"
+  ],
+  "exclude": ["src/cli/**"]
+}

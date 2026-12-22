@@ -1,0 +1,70 @@
+{
+  "name": "multifactor",
+  "version": "0.1.0",
+  "description": "Multifactor's SDK and command: an app's AI agent uses the online accounts people share with it, without seeing their passwords.",
+  "license": "MIT",
+  "homepage": "https://multifactor.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/multifactor/multifactor-typescript.git"
+  },
+  "keywords": [
+    "multifactor",
+    "ai agents",
+    "accounts",
+    "sessions",
+    "sdk"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/types/sdks/typescript/src/index.d.ts",
+  "bin": {
+    "multifactor": "./bin/multifactor.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/sdks/typescript/src/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/types/sdks/typescript/src/browser/index.d.ts",
+      "default": "./dist/browser.js"
+    },
+    "./react": {
+      "types": "./dist/types/sdks/typescript/src/react/index.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./viewer": {
+      "types": "./dist/types/sdks/typescript/src/viewer/index.d.ts",
+      "default": "./dist/viewer.js"
+    },
+    "./viewer.global.js": "./dist/viewer.global.js",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsrs --noEmit && tsrs --noEmit -p tsconfig.node.json && tsrs --noEmit -p ../snippets/tsconfig.json"
+  }
+}

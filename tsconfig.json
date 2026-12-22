@@ -1,0 +1,24 @@
+{
+  // The SDK runs unchanged in Workers, Node, Deno, Bun, and browsers, so it
+  // is checked against the DOM's and ES2022's types only: no Node types in
+  // src/. Its tests and the command (src/cli) add Node's.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": []
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/cli/**"]
+}

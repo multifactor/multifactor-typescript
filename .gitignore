@@ -1,0 +1,2 @@
+# The package's build (build.mjs): npm publishes it, git keeps none of it.
+dist/
