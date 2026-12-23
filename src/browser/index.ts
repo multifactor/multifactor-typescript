@@ -1,5 +1,5 @@
 // `multifactor/browser`: opening the window from the developer's page.
-// On the person's click it opens the popup at once, 390 by 600
+// On the person's click it opens the popup at once, 468 by 600
 // pixels (a new tab on a phone), then asks the developer's own function for
 // the portal, and sends the window its one message: the portal and the page's
 // half. Meanwhile it dims the page. If the browser blocked
@@ -29,7 +29,9 @@ export interface OpenPortalOptions {
 }
 
 export const CONNECT_ORIGIN = "https://connect.multifactor.com";
-const WIDTH = 390;
+// Wide enough for Chrome's own passkey dialog, 448 pixels, which is cut at
+// the window's edge.
+const WIDTH = 468;
 const HEIGHT = 600;
 const RESEND_MS = 500;
 const RESEND_FOR_MS = 10_000;

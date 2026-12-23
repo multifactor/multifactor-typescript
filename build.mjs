@@ -4,7 +4,13 @@
 
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -73,3 +79,24 @@ execFileSync(
   ],
   { stdio: "inherit" }
 );
+
+// The sources import each other with no file ending, and tsc writes the
+// declarations so. A project whose `moduleResolution` is `nodenext` or `node16`
+// finds none of those, and every type of ours is then `any`, without a word
+// (test/types). So each gets the ending of the file it means.
+const types = join(dist, "types");
+for (const name of readdirSync(types, { recursive: true })) {
+  if (!name.endsWith(".d.ts")) continue;
+  const file = join(types, name);
+  const text = readFileSync(file, "utf8").replace(
+    /(\b(?:from|import)\s*\(?\s*")(\.{1,2}(?:\/[^"]*)?)(?=")/g,
+    (_, before, path) => {
+      const target = join(dirname(file), path);
+      for (const ending of [".js", "/index.js"])
+        if (existsSync(target + ending.replace(/js$/, "d.ts")))
+          return before + path + ending;
+      throw new Error(`${name} imports ${path}, which has no declarations.`);
+    }
+  );
+  writeFileSync(file, text);
+}

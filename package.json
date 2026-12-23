@@ -1,6 +1,6 @@
 {
   "name": "multifactor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Multifactor's SDK and command: an app's AI agent uses the online accounts people share with it, without seeing their passwords.",
   "license": "MIT",
   "homepage": "https://multifactor.com/docs",
