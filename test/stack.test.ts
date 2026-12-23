@@ -14,6 +14,7 @@
 // tests do.
 import {
   Multifactor,
+  MultifactorError,
   SESSION_COOKIE,
   SESSION_HEADER,
   verifyWebhook,
@@ -25,6 +26,7 @@ const API_KEY = process.env.MULTIFACTOR_TEST_API_KEY;
 const ACCOUNT = process.env.MULTIFACTOR_TEST_ACCOUNT;
 const WEBHOOK_URL = process.env.MULTIFACTOR_TEST_WEBHOOK_URL;
 const WEBHOOK_INBOX = process.env.MULTIFACTOR_TEST_WEBHOOK_INBOX;
+const LIMITED_URL = process.env.MULTIFACTOR_TEST_LIMITED_URL;
 
 /** The SDK, and every request it sent, as our API received it. */
 function recordedClient() {
@@ -72,6 +74,29 @@ function needs(names: string[]) {
 }
 
 const STACK = ["MULTIFACTOR_TEST_API_URL", "MULTIFACTOR_TEST_API_KEY"];
+
+needs([...STACK, "MULTIFACTOR_TEST_LIMITED_URL"])(
+  "a call that Cloudflare refuses for its IP address is rate_limited too",
+  async () => {
+    const multifactor = new Multifactor({
+      apiKey: API_KEY,
+      baseUrl: LIMITED_URL,
+      maxRetries: 0,
+    });
+    const error: unknown = await multifactor.services.list().then(
+      () => undefined,
+      (refusal: unknown) => refusal
+    );
+    expect(error).toBeInstanceOf(MultifactorError);
+    expect(error).toMatchObject({
+      status: 429,
+      code: "rate_limited",
+      docsUrl: "https://multifactor.com/docs/api/errors#rate_limited",
+      retryAfter: 60,
+    });
+  },
+  60_000
+);
 
 needs([...STACK, "MULTIFACTOR_TEST_ACCOUNT"])(
   "a session starts from the SDK alone, and its key never reaches our API",

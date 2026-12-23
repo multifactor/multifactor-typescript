@@ -61,7 +61,9 @@ export class MultifactorConnectionError extends Error {
 }
 
 /** Reads an error answer. An answer that is not the API's shape (a proxy's
- *  page, say) still becomes a MultifactorError, with the code `http_<status>`. */
+ *  page, say) still becomes a MultifactorError, with the code `http_<status>`,
+ *  or `rate_limited` for a `429`: one IP address that calls too often is
+ *  refused before the API, which can then add no code. */
 export function errorFromResponse(
   status: number,
   parsed: unknown,
@@ -88,13 +90,14 @@ export function errorFromResponse(
       retryAfter
     );
   }
-  const code = `http_${status}`;
+  const limited = status === 429;
+  const code = limited ? "rate_limited" : `http_${status}`;
   return new MultifactorError(
     status,
     {
       code,
       message: `The API answered ${status} without an error of its own.`,
-      docs_url: ERRORS_PAGE,
+      docs_url: limited ? `${ERRORS_PAGE}#${code}` : ERRORS_PAGE,
     },
     retryAfter
   );
