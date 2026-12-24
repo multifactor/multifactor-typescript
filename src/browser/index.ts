@@ -26,6 +26,10 @@ export interface OpenPortalOptions {
   tab?: boolean;
   /** Each answer as the window sends it, `opened` included. */
   onAnswer?: (answer: WindowAnswer) => void;
+  /** Once, when the window has closed, however it closes. After `shared` the
+   *  person can keep it open: wait for this to go on only once they are back
+   *  on your page. */
+  onClose?: () => void;
 }
 
 export const CONNECT_ORIGIN = "https://connect.multifactor.com";
@@ -83,13 +87,18 @@ function openWindow(origin: string, tab: boolean): Window | null {
   );
 }
 
-// The flat Multifactor mark in its dark treatment (packages/shared's
-// MultifactorMarkFlat): white over two greys, on the dimmed page.
+// The brand guide's light icon (apps/website's brand-guide/icon-inverse.svg),
+// for the dimmed page: three white checks, the lower two at 39% and 69%, each
+// with the next one's outline (at z + 15.6) cut out of it, which opens the
+// gaps. Its tilt is flattened into 2D matrices, as packages/ui's
+// MultifactorPlate does, so every browser draws it the same.
 const CHECK =
   "m59.557 72.624 1.4141 1.4141 2.1212-2.1212-0.70706-0.70706-1.4141 1.4141-0.70706-0.70706z";
 const layer = (z: number) =>
   `matrix(1 0 0 ${Math.SQRT1_2} 0 ${40 * (1 - Math.SQRT1_2) - z * Math.SQRT1_2}) translate(0 8) scale(${80 / 3.5353}) translate(-59.557 -71.209)`;
-const MARK = `<svg aria-hidden="true" width="64" height="64" viewBox="0 0 80 80"><path d="${CHECK}" transform="${layer(-24)}" fill="#777777"/><path d="${CHECK}" transform="${layer(0)}" fill="#b0b0b0"/><path d="${CHECK}" transform="${layer(24)}" fill="#ffffff"/></svg>`;
+const cut = (id: string, z: number) =>
+  `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="80" height="80"><rect width="80" height="80" fill="#fff"/><path d="${CHECK}" transform="${layer(z)}" fill="#000"/></mask>`;
+const MARK = `<svg aria-hidden="true" width="64" height="64" viewBox="0 0 80 80">${cut("cut-low", -8.4)}${cut("cut-middle", 15.6)}<g mask="url(#cut-low)"><path d="${CHECK}" transform="${layer(-24)}" fill="#fff" fill-opacity="${100 / 255}"/></g><g mask="url(#cut-middle)"><path d="${CHECK}" transform="${layer(0)}" fill="#fff" fill-opacity="${177 / 255}"/></g><path d="${CHECK}" transform="${layer(24)}" fill="#fff"/></svg>`;
 
 const STYLE = `
 :host { all: initial; }
@@ -184,7 +193,8 @@ function postFullPage(origin: string, portal: PortalForPage): void {
  * the popup opens before `getPortal` (the developer's own call to their
  * server) is awaited, so no browser blocks it. Resolves with the window's last
  * answer: `shared`, `cancelled`, or `failed`; closing the window resolves
- * `cancelled`. Rejects if `getPortal` does.
+ * `cancelled`. Rejects if `getPortal` does. `onClose` says when the window has
+ * closed.
  */
 export function openPortal(
   getPortal: () => Promise<PortalForPage>,
@@ -220,6 +230,13 @@ export function openPortal(
       popup?.close();
       cleanUp();
       reject(error);
+      if (popup !== null) options.onClose?.();
+    };
+    /** The window has closed: an answer it gave before stands. */
+    const closed = () => {
+      cleanUp();
+      settle("cancelled");
+      options.onClose?.();
     };
 
     function onMessage(event: MessageEvent): void {
@@ -281,16 +298,13 @@ export function openPortal(
       dim.show("waiting", {
         cancel: () => {
           into.close();
-          cleanUp();
-          settle("cancelled");
+          closed();
         },
         main: () => into.focus(),
       });
       handOver(into);
       watch = setInterval(() => {
-        if (!into.closed) return;
-        cleanUp();
-        settle("cancelled");
+        if (into.closed) closed();
       }, 300);
     };
 
